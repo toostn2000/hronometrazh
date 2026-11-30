@@ -36,7 +36,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .seg b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:12px;background:rgba(255,255,255,.1)}
 .seg button.on b{background:var(--nv);color:#fff}
 
-main{max-width:560px;margin:0 auto;padding:12px 16px 120px}
+main{max-width:560px;margin:0 auto;padding:12px 16px 150px}
 .alert{background:var(--nv);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;font-size:14px;line-height:1.35;margin-bottom:12px;display:flex;gap:10px;align-items:center}
 .alert p{margin:0;flex:1;padding:6px 0}
 .alert button{font-weight:700;color:var(--lk);padding:0 14px;min-height:44px;border-radius:12px;background:var(--nv2)}
@@ -67,7 +67,10 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 120px}
 .cta:active{transform:scale(.99)}
 .cta.dark{background:var(--nv);min-height:58px}
 .cta.dark:disabled{background:#C5D0DC;opacity:1}
-.cta.armed{background:var(--bad)!important;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--bad)}
+.cta.dark{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cta.dark span{position:relative}
+.cta.dark .fill{position:absolute;inset:0;background:var(--bad);transform-origin:left;transform:scaleX(0)}
+.cta.dark.holding .fill{transform:scaleX(1);transition:transform 1.5s linear}
 
 details.set{margin-top:4px}
 details.set summary{list-style:none;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
@@ -114,6 +117,8 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .undo button{font-size:15px;font-weight:700;color:var(--lk);padding:0 16px;min-height:48px;border-radius:12px;background:var(--nv2)}
 .ubar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--lk);animation:ubar 8s linear forwards}
 @keyframes ubar{from{width:100%}to{width:0}}
+.remind{position:fixed;left:12px;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:9;max-width:536px;margin:0 auto;background:#5A2A0A;box-shadow:inset 0 0 0 2px #FF9F5A,0 8px 20px rgba(11,30,51,.3)}
+.remind button{color:#FFB37A}
 
 .descbox{background:#fff;border-radius:20px;padding:14px;margin-top:12px}
 .descbox .lbl{margin-bottom:8px}
@@ -171,7 +176,8 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .mstep input{font-size:20px;font-weight:700}
 .mstep button{min-height:52px;border-radius:12px;background:#fff;border:1.5px solid var(--ln);font-size:24px}
 .laps .ed textarea.inp{min-height:76px;font-size:15px}
-.edErr{color:var(--badt);font-size:13px;margin:-6px 0 0}
+.edErr{color:var(--badt);font-size:14px;font-weight:600;margin:-6px 0 0;line-height:1.4}
+.edNote{font-size:13px;color:var(--sub);margin:-6px 0 0;line-height:1.4}
 .edErr:empty{display:none}
 .laps .ed .row{margin-top:0;gap:10px}
 .laps .ed .row button{min-height:48px;border-radius:14px;font-weight:700;font-size:16px;background:#fff;border:1.5px solid var(--ln)}
@@ -244,6 +250,7 @@ textarea.inp:focus{padding:11.5px 13.5px}
 
     <div class="big3" id="ops"></div>
     <div class="undo" id="undo" hidden><p id="undoTxt"></p><button id="undoBtn">Отменить</button><span class="ubar" id="ubar"></span></div>
+    <div class="undo remind" id="remind" hidden><p id="remindTxt"></p><button id="remindBtn">Да, идёт</button></div>
     <div class="descbox"><label class="lbl" for="curDesc">Что происходит <span id="descHint"></span></label><textarea class="inp desc" id="curDesc" placeholder="Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые" disabled></textarea></div>
 
     <div class="sum" id="sum" hidden><h3>Итого по видам работ<span id="sumTot"></span></h3><div class="sbar" id="sbar"></div><div class="scells" id="scells"></div></div>
@@ -251,7 +258,7 @@ textarea.inp:focus{padding:11.5px 13.5px}
   </div>
 </main>
 <div class="mini" id="mini" aria-hidden="true"><div><span class="mt" id="mClock">00:00:00</span><i id="mDot"></i><p id="mOp">Операция не выбрана</p><span class="ml" id="mLap"></span></div></div>
-<div class="dock" id="dock" hidden><button class="cta dark" id="finishBtn" disabled>Завершить хронометраж</button></div>
+<div class="dock" id="dock" hidden><button class="cta dark" id="finishBtn" disabled><i class="fill"></i><span id="finTxt">Завершить: удерживайте кнопку</span></button></div>
 
 <script>
 {
@@ -265,7 +272,8 @@ const CATS_DEFAULT=`Основная работа
 const COLORS=['#0E9F6E','#E8650F','#E5484D','#4F6D8A','#6B5B95','#2F7F86','#8A9097'];
 const TONES={'#0E9F6E':['#E2F6EE','#077A52'],'#E8650F':['#FDEDE2','#A8460A'],'#E5484D':['#FDE8E8','#B42328']};
 const tone=c=>{const t=TONES[c]||['#EEF2F7',c];return '--c:'+c+';--cl:'+t[0]+';--ct:'+t[1]};
-const UNDO_MS=8000;
+const UNDO_MS=8000,HOLD_MS=1500,REMIND_MS=40*60000,REPEAT_MS=30*60000;
+const shiftNow=()=>{const h=new Date().getHours();return (h>=8&&h<20)?'Дневная':'Ночная'};
 
 let st={settings:{cats:CATS_DEFAULT},session:{obs:'',site:'',unit:'',shift:'',cnt:0},view:'setup',run:null,records:[]};
 let mem=true;
@@ -297,7 +305,7 @@ const running=()=>!!(st.run&&st.run.start);
 
 /* ---------- страница 1 ---------- */
 $('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-if(!st.session.shift){const h=new Date().getHours();st.session.shift=(h>=8&&h<20)?'Дневная':'Ночная';save()}
+if(!st.run){st.session.shift=shiftNow();save()}
 function chips(el,arr,key){
   el.innerHTML=arr.map(v=>'<button class="chip" aria-pressed="'+(st.session[key]===v)+'">'+esc(v)+'</button>').join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;st.session[key]=b.textContent;save();chips(el,arr,key);$('setupErr').textContent=''};
@@ -378,20 +386,26 @@ $('undoBtn').onclick=()=>{
 function closeActive(now){
   const a=st.run.active;if(!a)return null;
   const s=st.session,ds=new Date(a.start),de=new Date(now);
-  const rec={id:uid(),run:st.run.id,off:a.start-st.run.start,date:dmy(ds),site:s.site,unit:s.unit,obs:s.obs,cnt:s.cnt,shift:s.shift,cat:a.cat,startT:hms(ds),endT:hms(de),ms:now-a.start,min:Math.round((now-a.start)/6000)/10,comment:($('curDesc').value||'').trim(),status:'queued'};
+  const rec={id:uid(),run:st.run.id,shiftDate:dmy(new Date(st.run.start)),off:a.start-st.run.start,date:dmy(ds),site:s.site,unit:s.unit,obs:s.obs,cnt:s.cnt,shift:s.shift,cat:a.cat,startT:hms(ds),endT:hms(de),ms:now-a.start,min:Math.round((now-a.start)/6000)/10,comment:($('curDesc').value||'').trim(),status:'queued'};
   st.records.push(rec);
   st.run.active=null;$('curDesc').value='';
   return rec;
 }
-let finArmed=false,finT=null;
-const finReset=()=>{finArmed=false;clearTimeout(finT);$('finishBtn').textContent='Завершить хронометраж';$('finishBtn').classList.remove('armed')};
-$('finishBtn').onclick=()=>{
-  if(!finArmed){finArmed=true;buzz(20);$('finishBtn').textContent='Нажмите ещё раз для завершения';$('finishBtn').classList.add('armed');finT=setTimeout(finReset,3000);return}
-  finReset();
+function finishRun(){
+  if(!running())return;
+  buzz([30,60,30]);
   const now=Date.now(),total=now-st.run.start;
-  closeActive(now);st.run=null;st.view='setup';hideUndo();save();renderAll();sync();window.scrollTo(0,0);
+  closeActive(now);st.run=null;st.view='setup';editing=null;hideUndo();hideRemind();
+  st.session.shift=shiftNow();chips($('cShift'),SHIFTS,'shift');
+  save();renderAll();sync();window.scrollTo(0,0);
   flash('Хронометраж завершён, общее время '+sw(total)+'. Записи уходят в таблицу',8000);
-};
+}
+let holdT=null;
+const fb=$('finishBtn');
+const holdStop=()=>{clearTimeout(holdT);holdT=null;fb.classList.remove('holding')};
+fb.addEventListener('pointerdown',e=>{if(fb.disabled)return;e.preventDefault();fb.classList.add('holding');buzz(10);holdT=setTimeout(()=>{holdT=null;fb.classList.remove('holding');finishRun()},HOLD_MS)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>fb.addEventListener(ev,()=>{if(holdT){holdStop();flash('Чтобы завершить, удерживайте кнопку полторы секунды',3000)}}));
+fb.addEventListener('contextmenu',e=>e.preventDefault());
 $('curDesc').addEventListener('input',()=>{if(st.run&&st.run.active){st.run.active.comment=$('curDesc').value;save()}});
 
 /* итоги по видам работ */
@@ -402,6 +416,15 @@ function totals(now){
   return m;
 }
 let lastSec=-1;
+function hideRemind(){$('remind').hidden=true}
+$('remindBtn').onclick=()=>{const a=st.run&&st.run.active;if(a){a.remindAt=Date.now()+REPEAT_MS;save()}hideRemind()};
+function checkRemind(now){
+  const a=st.run&&st.run.active;if(!a){hideRemind();return}
+  const at=a.remindAt||(a.start+REMIND_MS);
+  if(now<at){hideRemind();return}
+  $('remindTxt').textContent='«'+a.cat+'» идёт уже '+Math.floor((now-a.start)/60000)+' мин. Всё ещё так? Если вид работы сменился раньше, нажмите нужную кнопку и поправьте время в хронологии';
+  if($('remind').hidden){$('remind').hidden=false;buzz([300,150,300])}
+}
 function renderSum(now){
   const m=totals(now),keys=Object.keys(m),all=keys.reduce((a,k)=>a+m[k],0);
   $('sum').hidden=!all;if(!all)return;
@@ -414,7 +437,7 @@ function tick(){
   const now=Date.now(),sec=Math.floor(now/1000);
   $('clock').textContent=$('mClock').textContent=sw(now-r.start);
   if(r.active){const t=mmss(now-r.active.start);$('lap').textContent=$('mLap').textContent=t;const bl=document.querySelector('.b3.cur small');if(bl)bl.textContent='идёт · '+t}
-  if(sec!==lastSec){lastSec=sec;renderSum(now)}
+  if(sec!==lastSec){lastSec=sec;renderSum(now);checkRemind(now)}
 }
 setInterval(tick,250);
 
@@ -446,11 +469,35 @@ function renderLaps(){
     return '<li style="'+tone(col(x.cat))+'"><span class="tt"><b>'+esc(x.startT.slice(0,5))+'</b><small>- '+esc(x.endT.slice(0,5))+'</small></span><span class="n"><span class="nm"><i></i>'+esc(x.cat)+'</span><small>'+sw(x.off)+' от начала</small>'+(ed?'':'<span class="txt'+(x.comment?'':' none')+'">'+(x.comment?esc(x.comment):'описание не заполнено')+'</span>')+'</span><span class="d"><b>'+mmss(x.ms)+'</b><small class="'+(ok?'ok':'q')+'">'+(ok?'отправлено':'в очереди')+'</small></span>'+
     (ed?'<div class="ed"><div><div class="lbl">Вид работы</div><div class="cats3" id="edCats">'+btns.map(b=>'<button style="'+tone(b.color)+'" data-ecat="'+esc(b.name)+'" class="'+(editCat===b.name?'on':'')+'">'+esc(b.name)+'</button>').join('')+'</div></div>'+
        '<div class="tm"><label>Начало<input type="time" step="1" id="edS" value="'+esc(x.startT)+'"></label><label>Окончание<input type="time" step="1" id="edE" value="'+esc(x.endT)+'"></label><label class="w">Длительность, минуты<div class="mstep"><button type="button" data-dm="-1" aria-label="Минус минута">−</button><input type="number" inputmode="decimal" step="0.1" min="0.1" id="edM" value="'+(Math.round(x.ms/6000)/10)+'"><button type="button" data-dm="1" aria-label="Плюс минута">+</button></div></label></div>'+
-       '<div><div class="lbl">Что происходило</div><textarea class="inp" id="edTxt">'+esc(x.comment||'')+'</textarea></div><p class="edErr" id="edErr"></p><div class="row"><button data-cancel="1">Отмена</button><button class="sv" data-save="'+esc(x.id)+'">Сохранить</button></div></div>'
+       '<div><div class="lbl">Что происходило</div><textarea class="inp" id="edTxt">'+esc(x.comment||'')+'</textarea></div><p class="edNote">Соседние интервалы сдвинутся вместе с этим, чтобы не было наложений и пропусков.</p><p class="edErr" id="edErr"></p><div class="row"><button data-cancel="1">Отмена</button><button class="sv" data-save="'+esc(x.id)+'">Сохранить</button></div></div>'
        :'<div class="acts"><button data-edit="'+esc(x.id)+'">Изменить</button>'+(ok?'':'<button class="del" data-del="'+esc(x.id)+'">Удалить</button>')+'</div>')+'</li>'}).join('');
 }
 const toSec=t=>{const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t||'');return m?(+m[1])*3600+(+m[2])*60+(+(m[3]||0)):null};
 const fromSec=v=>{v=((Math.round(v)%86400)+86400)%86400;return p2(Math.floor(v/3600))+':'+p2(Math.floor(v%3600/60))+':'+p2(v%60)};
+function applyEdit(r,a,d){
+  const run=st.run,now=Date.now();
+  const list=st.records.filter(x=>x.run===run.id).sort((x,y)=>x.off-y.off);
+  const abs=new Map(list.map(x=>[x,run.start+x.off]));
+  const i=list.indexOf(r),prev=list[i-1],next=list[i+1];
+  const oldStart=abs.get(r),base=new Date(oldStart);base.setHours(0,0,0,0);
+  let ns=base.getTime()+a*1000;if(ns-oldStart>43200000)ns-=86400000;if(oldStart-ns>43200000)ns+=86400000;
+  const ne=ns+d*1000,t5=x=>hm(new Date(x));
+  if(prev&&ns<abs.get(prev)+1000)return 'Начало не может быть раньше '+t5(abs.get(prev)+1000)+': там начинается предыдущий интервал «'+prev.cat+'». Сначала исправьте его';
+  if(!prev&&ns>=ne)return 'Окончание должно быть позже начала';
+  const nEnd=next?abs.get(next)+next.ms:now;
+  if(ne>nEnd-1000)return next?'Окончание не может быть позже '+t5(nEnd-1000)+': там заканчивается следующий интервал «'+next.cat+'». Сначала исправьте его':'Окончание не может быть позже текущего момента ('+t5(now)+')';
+  if(!prev&&ns>now)return 'Начало не может быть позже текущего момента';
+  if(prev)prev.ms=ns-abs.get(prev);
+  abs.set(r,ns);r.ms=ne-ns;r.cat=editCat||r.cat;r.comment=$('edTxt').value.trim();
+  if(next){abs.set(next,ne);next.ms=nEnd-ne}else if(run.active)run.active.start=ne;
+  if(!prev)run.start=ns;
+  list.forEach(x=>{
+    const before=[x.date,x.startT,x.endT,x.ms,x.cat,x.comment,x.shiftDate].join('|');
+    const s0=abs.get(x);x.off=s0-run.start;x.date=dmy(new Date(s0));x.startT=hms(new Date(s0));x.endT=hms(new Date(s0+x.ms));x.min=Math.round(x.ms/6000)/10;x.shiftDate=dmy(new Date(run.start));
+    if(x===r||before!==[x.date,x.startT,x.endT,x.ms,x.cat,x.comment,x.shiftDate].join('|'))x.status='queued';
+  });
+  return '';
+}
 function edDur(){const a=toSec($('edS').value),b=toSec($('edE').value);if(a==null||b==null)return null;let d=b-a;if(d<0)d+=86400;return d}
 function setMin(m){const a=toSec($('edS').value);m=Math.max(0.1,Math.round(m*10)/10);$('edM').value=m;if(a!=null)$('edE').value=fromSec(a+m*60);$('edErr').textContent=''}
 document.addEventListener('input',e=>{
@@ -470,10 +517,9 @@ $('laps').addEventListener('click',e=>{
     const a=toSec($('edS').value),d=edDur();
     if(a==null||d==null){$('edErr').textContent='Укажите время начала и окончания';return}
     if(d<1){$('edErr').textContent='Окончание должно быть позже начала';return}
-    const run=st.run,oldStart=run.start+r.off,base=new Date(oldStart);base.setHours(0,0,0,0);
-    let ns=base.getTime()+a*1000;if(ns-oldStart>43200000)ns-=86400000;if(oldStart-ns>43200000)ns+=86400000;
-    r.off=ns-run.start;r.date=dmy(new Date(ns));r.startT=fromSec(a);r.endT=fromSec(a+d);r.ms=d*1000;r.min=Math.round(d/6)/10;
-    r.cat=editCat||r.cat;r.comment=$('edTxt').value.trim();r.status='queued';
+    if(d>12*3600){$('edErr').textContent='Окончание получилось раньше начала или интервал длиннее 12 часов. Проверьте время';buzz([20,60,20]);return}
+    const err=applyEdit(r,a,d);
+    if(err){$('edErr').textContent=err;buzz([20,60,20]);return}
     editing=null;save();renderAll();sync();flash('Интервал исправлен',2500);return}
   if(b.dataset.del){const id=b.dataset.del;
     if(armed!==id){armed=id;b.textContent='Точно удалить?';setTimeout(()=>{if(armed===id){armed=null;renderLaps()}},3000);return}
@@ -523,7 +569,7 @@ async function sync(){
   if(!batch.length||!navigator.onLine)return renderSync();
   syncing=true;syncMsg='';renderSync();
   const now=new Date(),sentAt=dmy(now)+' '+hms(now);
-  const rows=batch.map(r=>[r.id,r.date,r.site,r.unit||'',r.obs,r.cnt,r.shift,r.cat,r.startT,r.endT,r.min,r.comment||'',sentAt]);
+  const rows=batch.map(r=>[r.id,r.run||'',r.shiftDate||r.date,r.date,r.site,r.unit||'',r.obs,r.cnt,r.shift,r.cat,r.startT,r.endT,r.min,r.comment||'',sentAt]);
   try{
     const j=await post({token:TOKEN,rows});
     if(j&&j.ok){const ok=new Set(j.ids||rows.map(r=>r[0]));batch.forEach(r=>{if(ok.has(r.id))r.status='sent'})}
@@ -557,6 +603,17 @@ setHH();window.addEventListener('resize',setHH);
 const miniObs=new IntersectionObserver(es=>{const vis=es[0].isIntersecting;$('mini').classList.toggle('show',!vis&&st.view==='run'&&!!st.run)},{rootMargin:'-120px 0px 0px 0px'});
 miniObs.observe($('watch'));
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* две копии приложения (ярлык и вкладка): держим одно состояние */
+let multiWarned=false;
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY||!e.newValue)return;
+  try{Object.assign(st,JSON.parse(e.newValue))}catch(x){return}
+  FIELDS.forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=st.session[k]||''});
+  if(document.activeElement!==$('fCnt'))$('fCnt').value=st.session.cnt||'';
+  chips($('cShift'),SHIFTS,'shift');
+  hideUndo();editing=null;renderSettings();renderAll();
+  if(!multiWarned){multiWarned=true;flash('Приложение открыто ещё в одном окне. Данные синхронизированы, работайте в одном окне',6000)}
+});
 renderSettings();renderAll();
 setTimeout(sync,1500);
 }
