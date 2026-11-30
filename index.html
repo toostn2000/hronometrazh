@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E3339">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Хронометраж">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Хронометраж ВЦМ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#F4F5F6;color:#1F2328;font-size:15px;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:#2E3339;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;flex:1}
+.net{font-size:12px;padding:4px 8px;border-radius:10px;background:#3F7D58;white-space:nowrap}
+.net.off{background:#9E3B33}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #C6CBD1;position:sticky;top:44px;z-index:4}
+.tabs button{flex:1;padding:11px 4px;border:0;background:none;font-size:14px;color:#6E757C;border-bottom:3px solid transparent}
+.tabs button.on{color:#1F2328;font-weight:bold;border-bottom-color:#00A2FF}
+main{padding:12px}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}
+.card h2{font-size:14px;margin-bottom:8px}
+label{display:block;font-size:12px;color:#6E757C;margin:8px 0 3px}
+select,input,textarea{width:100%;font-size:16px;padding:9px;border:1px solid #C6CBD1;border-radius:6px;background:#fff;color:#1F2328;font-family:inherit}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.timer{text-align:center;padding:14px 12px}
+.timer .op{font-size:15px;font-weight:bold;min-height:20px}
+.timer .t{font-size:40px;font-weight:bold;color:#B4622D;font-variant-numeric:tabular-nums;margin:4px 0}
+.timer .since{font-size:12px;color:#9AA0A6}
+.cat{font-size:12px;font-weight:bold;color:#6E757C;margin:12px 0 6px;text-transform:uppercase}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ops button{padding:12px 8px;font-size:14px;border:1px solid #C6CBD1;border-radius:8px;background:#fff;color:#1F2328;text-align:left;min-height:48px}
+.ops button.act{background:#F0E2D7;border-color:#B4622D;font-weight:bold}
+.btn{display:block;width:100%;padding:12px;font-size:15px;border:0;border-radius:8px;background:#2E3339;color:#fff;margin-top:8px}
+.btn.sec{background:#fff;color:#1F2328;border:1px solid #C6CBD1}
+.btn.warn{background:#9E3B33}
+.stat{display:flex;gap:8px;margin-bottom:12px}
+.stat div{flex:1;background:#fff;border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:#6E757C}
+.rec{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;border-left:4px solid #C6CBD1}
+.rec.q{border-left-color:#B4622D}.rec.s{border-left-color:#3F7D58}
+.rec .h{display:flex;justify-content:space-between;font-weight:bold;font-size:14px}
+.rec .m{font-size:12px;color:#6E757C;margin-top:3px}
+.msg{font-size:13px;color:#6E757C;margin-top:8px;min-height:16px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>Хронометраж ВЦМ</h1><span id="net" class="net">В сети</span></header>
+<div class="tabs">
+  <button data-p="work" class="on">Замер</button>
+  <button data-p="log">Журнал</button>
+  <button data-p="set">Настройки</button>
+</div>
+<main>
+<section id="p-work">
+  <div class="card">
+    <h2>Наблюдение</h2>
+    <div class="row">
+      <div><label>Площадка</label><select id="site"><option>АШ</option><option>НОФ</option><option>ОШ</option><option>ЖОФ</option></select></div>
+      <div><label>Смена</label><select id="shift"><option>1 (день)</option><option>2 (ночь)</option></select></div>
+    </div>
+    <label>Подразделение</label><select id="unit"><option>Электрослесари</option><option>НВК Прогресс</option></select>
+    <label>Наблюдатель</label><input id="observer" placeholder="ФИО наблюдателя">
+    <label>Наблюдаемый (ФИО или таб. №)</label><input id="worker" placeholder="Например, 10452">
+  </div>
+  <div class="card timer">
+    <div class="op" id="curOp">Операция не начата</div>
+    <div class="t" id="curT">00:00</div>
+    <div class="since" id="curSince">Нажмите операцию, чтобы начать отсчёт</div>
+    <input id="comment" placeholder="Комментарий к текущей операции" style="margin-top:10px">
+    <button class="btn warn hide" id="stop">Завершить наблюдение</button>
+  </div>
+  <div id="ops"></div>
+</section>
+<section id="p-log" class="hide">
+  <div class="stat">
+    <div><b id="nQ">0</b><span>В очереди</span></div>
+    <div><b id="nS">0</b><span>Отправлено</span></div>
+  </div>
+  <button class="btn" id="sendNow">Отправить сейчас</button>
+  <div class="msg" id="sendMsg"></div>
+  <div id="list" style="margin-top:12px"></div>
+</section>
+<section id="p-set" class="hide">
+  <div class="card">
+    <h2>Связь с таблицей</h2>
+    <label>Адрес приёмника (/exec)</label><input id="url">
+    <button class="btn sec" id="ping">Проверить связь с таблицей</button>
+    <div class="msg" id="pingMsg"></div>
+  </div>
+  <div class="card">
+    <h2>Перечень операций</h2>
+    <label>Формат строки: Категория: операция</label>
+    <textarea id="opsText" rows="14"></textarea>
+    <button class="btn" id="saveOps">Сохранить перечень</button>
+    <button class="btn sec" id="resetOps">Вернуть типовой перечень</button>
+  </div>
+  <div class="card">
+    <h2>Журнал</h2>
+    <button class="btn sec" id="clearSent">Убрать отправленные с телефона</button>
+    <div class="msg">Неотправленные записи не удаляются.</div>
+  </div>
+</section>
+</main>
+<script>
+var CFG = {
+  url: 'https://script.google.com/macros/s/AKfycbw_u1j8yIUXUXQbudXkZcgpkchrkpeeZFx-f3ST7gnKD6yEyDqUy69okebSvzdaqzs/exec',
+  key: 'vcm-hron-2026'
+};
+var DEF_OPS = [
+ 'ПЗВ: Получение наряда','ПЗВ: Получение инструмента и ТМЦ','ПЗВ: Подготовка рабочего места',
+ 'Основная работа: Ремонт','Основная работа: Техобслуживание','Основная работа: Осмотр и диагностика','Основная работа: Монтаж и демонтаж',
+ 'Вспомогательная работа: Переход или переезд','Вспомогательная работа: Оформление документов','Вспомогательная работа: Согласование и связь',
+ 'Ожидание: Запчасти и ТМЦ','Ожидание: Техника или транспорт','Ожидание: Допуск или наряд','Ожидание: Другое подразделение',
+ 'Отдых и личные нужды: Обед','Отдых и личные нужды: Отдых','Отдых и личные нужды: Личные нужды',
+ 'Потери: Простой без причины','Потери: Непроизводительная работа'
+].join('\n');
+
+function ls(k, d){ try{ var v = localStorage.getItem('hron.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }
+function ss(k, v){ try{ localStorage.setItem('hron.'+k, JSON.stringify(v)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n<10?'0':'')+n; }
+function hms(d){ return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function uid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8); }
+
+var recs = ls('recs', []);
+var cur = ls('cur', null);
+var head = ls('head', {});
+var sending = false;
+
+// --- шапка наблюдения
+['site','shift','unit','observer','worker'].forEach(function(k){
+  if (head[k]) $(k).value = head[k];
+  $(k).addEventListener('change', function(){ head[k] = $(k).value; ss('head', head); });
+});
+$('comment').addEventListener('input', function(){ if (cur){ cur.comment = $('comment').value; ss('cur', cur); } });
+
+// --- операции
+function parseOps(){
+  var groups = [], map = {};
+  (ls('ops', DEF_OPS)).split('\n').forEach(function(l){
+    l = l.trim(); if (!l) return;
+    var i = l.indexOf(':'); var c = i>0 ? l.slice(0,i).trim() : 'Прочее'; var o = i>0 ? l.slice(i+1).trim() : l;
+    if (!map[c]){ map[c] = {c:c, ops:[]}; groups.push(map[c]); }
+    map[c].ops.push(o);
+  });
+  return groups;
+}
+function drawOps(){
+  var h = '';
+  parseOps().forEach(function(g){
+    h += '<div class="cat">'+esc(g.c)+'</div><div class="ops">';
+    g.ops.forEach(function(o){
+      var act = cur && cur.cat===g.c && cur.op===o;
+      h += '<button class="'+(act?'act':'')+'" data-c="'+esc(g.c)+'" data-o="'+esc(o)+'">'+esc(o)+'</button>';
+    });
+    h += '</div>';
+  });
+  $('ops').innerHTML = h;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+$('ops').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (!head.observer || !head.worker){ alert('Заполните наблюдателя и наблюдаемого'); return; }
+  var now = Date.now();
+  closeCur(now);
+  cur = {cat:b.dataset.c, op:b.dataset.o, t0:now, comment:''};
+  $('comment').value = '';
+  ss('cur', cur); drawOps(); tick(); trySend();
+});
+$('stop').addEventListener('click', function(){
+  if (!cur || !confirm('Завершить текущую операцию и наблюдение?')) return;
+  closeCur(Date.now()); cur = null; ss('cur', null); $('comment').value=''; drawOps(); tick(); trySend();
+});
+function closeCur(now){
+  if (!cur) return;
+  var s = new Date(cur.t0), e = new Date(now);
+  recs.push({
+    id: uid(), date: ymd(s), site: head.site||$('site').value, unit: head.unit||$('unit').value,
+    observer: head.observer||'', worker: head.worker||'', shift: head.shift||$('shift').value,
+    cat: cur.cat, op: cur.op, start: hms(s), end: hms(e),
+    min: Math.round((now-cur.t0)/600)/100, comment: cur.comment||'', st: 'q'
+  });
+  ss('recs', recs); drawLog();
+}
+function tick(){
+  if (!cur){ $('curOp').textContent='Операция не начата'; $('curT').textContent='00:00'; $('curSince').textContent='Нажмите операцию, чтобы начать отсчёт'; $('stop').classList.add('hide'); return; }
+  var sec = Math.floor((Date.now()-cur.t0)/1000), m = Math.floor(sec/60);
+  $('curOp').textContent = cur.op;
+  $('curT').textContent = (m>=60? Math.floor(m/60)+':'+pad(m%60) : pad(m))+':'+pad(sec%60);
+  $('curSince').textContent = cur.cat+' · с '+hms(new Date(cur.t0));
+  $('stop').classList.remove('hide');
+}
+setInterval(tick, 1000);
+if (cur) $('comment').value = cur.comment||'';
+
+// --- журнал
+function drawLog(){
+  var q = recs.filter(function(r){ return r.st==='q'; }).length;
+  $('nQ').textContent = q; $('nS').textContent = recs.length - q;
+  $('list').innerHTML = recs.slice().reverse().slice(0,200).map(function(r){
+    return '<div class="rec '+r.st+'"><div class="h"><span>'+esc(r.op)+'</span><span>'+r.min.toFixed(1)+' мин</span></div>'+
+      '<div class="m">'+r.date+' '+r.start+' - '+r.end+' · '+esc(r.worker)+' · '+(r.st==='q'?'В очереди':'Отправлено')+(r.comment?' · '+esc(r.comment):'')+'</div></div>';
+  }).join('') || '<div class="msg">Записей пока нет</div>';
+}
+
+// --- отправка
+function setNet(){ var on = navigator.onLine; $('net').textContent = on?'В сети':'Без сети'; $('net').className = 'net'+(on?'':' off'); }
+function trySend(manual){
+  if (sending) return;
+  var q = recs.filter(function(r){ return r.st==='q'; });
+  if (!q.length){ if (manual) $('sendMsg').textContent='Всё отправлено'; return; }
+  var url = ls('url', CFG.url);
+  if (!url || url.indexOf('/exec')<0){ $('sendMsg').textContent='Не задан адрес приёмника в Настройках'; return; }
+  if (!navigator.onLine && !manual) return;
+  sending = true; $('sendMsg').textContent='Отправка...';
+  var batch = q.slice(0,100).map(function(r){ var c = {}; for (var k in r) if (k!=='st') c[k]=r[k]; return c; });
+  fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({key:CFG.key, records:batch})})
+   .then(function(r){ return r.json(); })
+   .then(function(j){
+     if (!j.ok) throw new Error(j.error||'ошибка приёмника');
+     var ok = {}; (j.saved||[]).forEach(function(id){ ok[id]=1; });
+     recs.forEach(function(r){ if (ok[r.id]) r.st='s'; });
+     ss('recs', recs); drawLog();
+     $('sendMsg').textContent = 'Отправлено в '+hms(new Date());
+     sending = false;
+     if (recs.some(function(r){ return r.st==='q'; })) trySend();
+   })
+   .catch(function(e){ sending = false; $('sendMsg').textContent = 'Не отправлено: нет связи. Повторю автоматически.'; });
+}
+window.addEventListener('online', function(){ setNet(); trySend(); });
+window.addEventListener('offline', setNet);
+setInterval(function(){ trySend(); }, 30000);
+$('sendNow').addEventListener('click', function(){ trySend(true); });
+
+// --- настройки
+$('url').value = ls('url', CFG.url);
+$('url').addEventListener('change', function(){ ss('url', $('url').value.trim()); });
+$('opsText').value = ls('ops', DEF_OPS);
+$('saveOps').addEventListener('click', function(){ ss('ops', $('opsText').value); drawOps(); alert('Перечень сохранён'); });
+$('resetOps').addEventListener('click', function(){ $('opsText').value = DEF_OPS; ss('ops', DEF_OPS); drawOps(); });
+$('clearSent').addEventListener('click', function(){ recs = recs.filter(function(r){ return r.st==='q'; }); ss('recs', recs); drawLog(); });
+$('ping').addEventListener('click', function(){
+  $('pingMsg').textContent = 'Проверяю...';
+  fetch(ls('url', CFG.url)).then(function(r){ return r.json(); })
+   .then(function(j){ $('pingMsg').textContent = j.ok ? 'Связь с таблицей есть' : 'Приёмник ответил с ошибкой'; })
+   .catch(function(){ $('pingMsg').textContent = 'Нет связи с приёмником'; });
+});
+
+// --- вкладки
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.toggle('on', x===b); });
+    ['work','log','set'].forEach(function(p){ $('p-'+p).classList.toggle('hide', p!==b.dataset.p); });
+    if (b.dataset.p==='log') drawLog();
+  });
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+setNet(); drawOps(); drawLog(); tick(); trySend();
+</script>
+</body>
+</html>
