@@ -38,7 +38,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .hmini .ml{font-size:17px;font-weight:700;color:#FF9F5A;font-variant-numeric:tabular-nums}
 .burger{width:44px;height:44px;border-radius:12px;background:var(--nv2);display:grid;place-items:center;flex:none}
 .scrim{position:fixed;inset:0;z-index:19;background:rgba(11,30,51,.5)}
-.drawer{position:fixed;left:0;top:0;bottom:0;z-index:20;width:min(290px,82vw);background:var(--nv);color:#fff;padding:max(16px,env(safe-area-inset-top)) 12px 16px;display:flex;flex-direction:column;gap:6px;transform:translateX(-105%);transition:transform .22s;box-shadow:8px 0 24px rgba(11,30,51,.3)}
+.drawer{position:fixed;left:0;top:0;bottom:0;z-index:20;width:min(290px,82vw);background:var(--nv);color:#fff;padding:max(16px,env(safe-area-inset-top)) 12px 16px;display:flex;flex-direction:column;gap:6px;transform:translateX(-105%);transition:transform .22s,visibility .22s;visibility:hidden}
+.drawer.open{box-shadow:8px 0 24px rgba(11,30,51,.3);visibility:visible}
 .drawer.open{transform:none}
 .dhead{display:flex;align-items:center;gap:12px;padding:0 4px 16px;margin-bottom:6px;border-bottom:1px solid var(--nv2)}
 .dhead p{margin:0;display:flex;flex-direction:column;gap:2px}
@@ -124,7 +125,7 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .who button{min-height:48px;padding:0 12px;font-size:14px;font-weight:600;color:var(--lk)}
 .who button.lock{color:#6B7A8C}
 .wtop{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding:0 4px;font-size:13px;color:var(--dim)}
-.t{padding:0 4px;margin-top:4px;font-size:clamp(54px,19vw,76px);font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.t{padding:0 4px;margin-top:4px;white-space:nowrap;overflow:hidden;font-size:clamp(40px,18vw,76px);font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
 .watch.idle .t{color:#3A5878}
 .now{display:flex;align-items:center;gap:14px;min-height:64px;margin-top:16px;background:var(--nv2);border-radius:16px;padding:12px 16px 12px 0;overflow:hidden}
 .now i{width:6px;align-self:stretch;border-radius:0 3px 3px 0;flex:none;background:#4B6584}
@@ -134,10 +135,11 @@ textarea.inp:focus{padding:11.5px 13.5px}
 
 /* три кнопки */
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
-.b3{min-height:116px;border-radius:20px;background:var(--cl);border:2px solid var(--c);color:var(--ct);font-size:16px;font-weight:700;line-height:1.2;text-align:center;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;transition:transform .08s}
+.b3{min-height:116px;border-radius:20px;background:var(--cl);border:2px solid var(--c);color:var(--ct);font-size:16px;font-weight:700;line-height:1.2;text-align:center;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal;transition:transform .08s}
+.b3 span{display:block;width:100%}
 .b3:active{transform:scale(.96);filter:brightness(.94)}
 .b3.cur{background:var(--c);color:#fff;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--c)}
-.b3 small{font-size:14px;font-weight:600;background:rgba(0,0,0,.2);border-radius:10px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b3 small{font-size:13px;font-weight:600;background:rgba(0,0,0,.2);border-radius:10px;padding:4px 8px;font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 
 .undo{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;background:var(--nv);color:#fff;border-radius:16px;padding:6px 6px 6px 16px;margin-top:14px;font-size:14px}
 .undo p{margin:0;flex:1;line-height:1.35}
@@ -179,6 +181,14 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .laps .nm i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .laps .n small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .laps .txt{font-size:15px;line-height:1.4;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+#laps .txt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+#laps .txt.open{display:block}
+#laps li{padding-top:10px}
+#laps li.hr{display:block;border-top:0;padding:14px 0 2px;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.3px}
+.lfil{display:flex;gap:6px}
+.lfil button{min-height:36px;padding:0 12px;border-radius:18px;background:var(--soft);font-size:13px;font-weight:600;color:var(--sub)}
+.lfil button.on{background:var(--nv);color:#fff}
+
 .laps .txt.none{font-size:14px;color:var(--cap);font-style:italic}
 .laps .d{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .laps .d b{font-size:18px;font-variant-numeric:tabular-nums}
@@ -220,8 +230,31 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .mini .ml{font-size:18px;font-weight:700;color:#FF9F5A;font-variant-numeric:tabular-nums}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:24px 16px max(22px,env(safe-area-inset-bottom));background:linear-gradient(rgba(242,245,249,0),var(--bg) 40%)}
 .dock .cta{max-width:528px;margin:0 auto}
+/* компактный экран хронометража */
+.dz{padding-bottom:14px}
+.wtop{margin-top:2px}
+.t{font-size:clamp(46px,15vw,64px)}
+.big3{margin-top:12px;gap:8px}
+.b3{min-height:76px;padding:8px 6px;gap:5px;font-size:15px;border-radius:16px}
+.b3 small{font-size:12px;padding:2px 8px}
+.descbox{margin-top:10px;padding:12px}
+.desc{min-height:72px}
+/* пока пишется описание: прячем большой секундомер (он переезжает в шапку) и нижнюю кнопку */
+body.typing.desc .dz{display:none}
+body.typing.desc .big3{margin-top:4px}
+body.typing.desc .b3{min-height:52px;font-size:14px}
+body.typing.desc .b3 small{display:none}
+body.typing.desc .dock{display:none}
+body.typing.desc .undo{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+body.typing .dock,body.typing .remind{display:none!important}
+body.typing.run .hmini{display:flex}
+body.typing.run .bar h1{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  .dock{position:static;padding:12px 16px 24px;background:none}
+  main{padding-bottom:12px}
+  .remind{position:static;margin-top:12px}
+}</style>
 </head>
 <body>
 <header class="top">
@@ -250,9 +283,9 @@ textarea.inp:focus{padding:11.5px 13.5px}
       <h2>Новое наблюдение</h2>
       <p class="date" id="today"></p>
       <p class="lockn" id="lockNote" hidden>Идёт хронометраж. Данные наблюдения можно изменить после его завершения</p>
-      <div class="f"><label class="lbl" for="fObs" data-miss="не заполнено">Наблюдатель</label><input class="inp" id="fObs" placeholder="ФИО наблюдателя" autocomplete="name" enterkeyhint="next"></div>
-      <div class="f"><label class="lbl" for="fSite" data-miss="не заполнено">Площадка</label><input class="inp" id="fSite" placeholder="Например: шахта, фабрика, участок" autocomplete="off" enterkeyhint="next"></div>
-      <div class="f"><label class="lbl" for="fUnit" data-miss="не заполнено">Подразделение</label><input class="inp" id="fUnit" placeholder="Например: электрослесари" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label class="lbl" for="fObs" data-miss="не заполнено">Наблюдатель</label><input class="inp" id="fObs" placeholder="ФИО наблюдателя" autocomplete="off" autocapitalize="words" list="hObs" enterkeyhint="next"></div>
+      <div class="f"><label class="lbl" for="fSite" data-miss="не заполнено">Площадка</label><input class="inp" id="fSite" placeholder="Например: АШ, участок 3" autocomplete="off" list="hSite" enterkeyhint="next"></div>
+      <div class="f"><label class="lbl" for="fUnit" data-miss="не заполнено">Подразделение</label><input class="inp" id="fUnit" placeholder="Например: электрослесари" autocomplete="off" autocapitalize="sentences" list="hUnit" enterkeyhint="next"><datalist id="hObs"></datalist><datalist id="hSite"></datalist><datalist id="hUnit"></datalist></div>
       <div class="f"><span class="lbl">Смена</span><div class="chips" id="cShift"></div></div>
       <div class="f"><label class="lbl" for="fCnt" data-miss="не указано">Количество наблюдаемых</label><div class="step"><button type="button" id="cntMinus" aria-label="Меньше">−</button><input class="inp" id="fCnt" type="number" inputmode="numeric" min="1" max="99" placeholder="0" enterkeyhint="go"><button type="button" id="cntPlus" aria-label="Больше">+</button></div></div>
       <p class="err" id="setupErr"></p>
@@ -285,14 +318,14 @@ textarea.inp:focus{padding:11.5px 13.5px}
     <div class="big3" id="ops"></div>
     <div class="undo" id="undo" hidden><p id="undoTxt"></p><button id="undoBtn">Отменить</button><span class="ubar" id="ubar"></span></div>
     <div class="undo remind" id="remind" hidden><p id="remindTxt"></p><button id="remindBtn">Да, идёт</button></div>
-    <div class="descbox"><label class="lbl" for="curDesc">Что происходит <span id="descHint"></span></label><textarea class="inp desc" id="curDesc" placeholder="Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые" disabled></textarea></div>
+    <div class="descbox"><label class="lbl" for="curDesc">Что происходит <span id="descHint"></span></label><textarea class="inp desc" id="curDesc" enterkeyhint="done" placeholder="Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые" disabled></textarea></div>
     <div class="laps recent" id="recentBox" hidden><h3>Последние операции<button class="allLog" id="allLog">Вся хронология</button></h3><ul id="recent"></ul></div>
 
   </div>
 
   <!-- СТРАНИЦА 3: хронология -->
   <div id="page3" hidden>
-    <div class="laps" style="margin-top:0"><h3>Хронология</h3><ul id="laps"></ul></div>
+    <div class="laps" style="margin-top:0"><h3>Хронология<span class="lfil" id="lfil"><button data-f="all" class="on">Все</button><button data-f="empty">Без описания</button></span></h3><ul id="laps"></ul></div>
   </div>
 
   <!-- СТРАНИЦА 4: итоги -->
@@ -316,6 +349,8 @@ const CATS_DEFAULT=`Основная работа
 const COLORS=['#0E9F6E','#1F6FD6','#E5484D','#4F6D8A','#6B5B95','#2F7F86','#8A9097'];
 const TONES={'#0E9F6E':['#E2F6EE','#077A52'],'#1F6FD6':['#E4EEFB','#1556A8'],'#E8650F':['#FDEDE2','#A8460A'],'#E5484D':['#FDE8E8','#B42328']};
 const tone=c=>{const t=TONES[c]||['#EEF2F7',c];return '--c:'+c+';--cl:'+t[0]+';--ct:'+t[1]};
+const SHORT={'Основная работа':'Основная','Вспомогательная работа':'Вспомога\u00ADтельная','Ожидания':'Ожидания'};
+const MIN_MS=10000;
 const UNDO_MS=8000,HOLD_MS=1500,REMIND_MS=40*60000,REPEAT_MS=30*60000;
 const shiftNow=()=>{const h=new Date().getHours();return (h>=8&&h<20)?'Дневная':'Ночная'};
 
@@ -400,10 +435,13 @@ function goRun(){
   if(!s.shift)miss.push('смену');
   const cb=!(s.cnt>0);$('fCnt').classList.toggle('bad',cb);if(cb)miss.push('количество наблюдаемых');
   if(miss.length){$('setupErr').textContent='Укажите '+miss.join(', ');const f=document.querySelector('#page1 .bad');if(f)f.focus();buzz([20,60,20]);return}
+  st.hist=st.hist||{};[['obs','hObs'],['site','hSite'],['unit','hUnit']].forEach(([k])=>{const a=(st.hist[k]||[]).filter(v=>v!==s[k]);a.unshift(s[k]);st.hist[k]=a.slice(0,8)});renderHist();
   if(!st.run)st.run={id:uid(),start:null,active:null};
   st.view='run';save();renderAll();window.scrollTo(0,0);
 }
 $('goBtn').onclick=goRun;
+function renderHist(){const h=st.hist||{};[['obs','hObs'],['site','hSite'],['unit','hUnit']].forEach(([k,id])=>{$(id).innerHTML=(h[k]||[]).map(v=>'<option value="'+esc(v)+'">').join('')})}
+renderHist();
 
 /* ---------- страница 2 ---------- */
 function goSetup(){
@@ -424,9 +462,10 @@ function renderRecent(){
   $('recent').innerHTML=rs.map(x=>lapItem(x,'recent')).join('');
 }
 
+function fitOps(){document.querySelectorAll('#ops .b3 span').forEach(sp=>{sp.style.fontSize='';let fs=parseFloat(getComputedStyle(sp).fontSize);while(sp.scrollWidth>sp.clientWidth+1&&fs>11){fs-=1;sp.style.fontSize=fs+'px'}})}
 function renderOps(){
   const a=st.run&&st.run.active;
-  $('ops').innerHTML=btns.map(b=>{const on=a&&a.cat===b.name;return '<button class="b3'+(on?' cur':'')+'" style="'+tone(b.color)+'" data-c="'+esc(b.name)+'" aria-pressed="'+!!on+'"><span>'+esc(b.name)+'</span>'+(on?'<small class="bl">идёт</small>':'')+'</button>'}).join('');
+  requestAnimationFrame(fitOps);$('ops').innerHTML=btns.map(b=>{const on=a&&a.cat===b.name;return '<button class="b3'+(on?' cur':'')+'" style="'+tone(b.color)+'" data-c="'+esc(b.name)+'" title="'+esc(b.name)+'" aria-label="'+esc(b.name)+'" aria-pressed="'+!!on+'"><span>'+esc(SHORT[b.name]||b.name)+'</span>'+(on?'<small class="bl">0:00</small>':'')+'</button>'}).join('');
 }
 
 /* отмена ошибочного нажатия */
@@ -445,7 +484,15 @@ $('ops').addEventListener('click',e=>{
   buzz(15);
   const first=!st.run.start;
   if(first)st.run.start=now;
-  const prev=st.run.active?closeActive(now):null;
+  const cur=st.run.active;
+  if(cur&&now-cur.start<MIN_MS){
+    /* интервал короче 10 с не сохраняем: считаем нажатие уточнением вида работы */
+    undo={first:false,replaced:Object.assign({},cur,{comment:$('curDesc').value})};
+    st.run.active=Object.assign({},cur,{cat,comment:$('curDesc').value,remindAt:0});
+    showUndo('Переключено на «'+cat+'»');
+    save();renderAll();return;
+  }
+  const prev=cur?closeActive(now):null;
   st.run.active={cat,start:now,comment:''};
   undo={first,recId:prev&&prev.id};
   showUndo(first?'Секундомер запущен: «'+cat+'»':'Переключено на «'+cat+'»');
@@ -455,6 +502,7 @@ $('ops').addEventListener('click',e=>{
 $('undoBtn').onclick=()=>{
   if(!undo||!st.run)return hideUndo();
   if(undo.first){st.run.start=null;st.run.active=null;$('curDesc').value=''}
+  else if(undo.replaced){st.run.active=undo.replaced;$('curDesc').value=undo.replaced.comment||''}
   else{
     const rec=st.records.find(x=>x.id===undo.recId);
     if(!rec||rec.status==='sent'){hideUndo();flash('Интервал уже ушёл в таблицу. Исправьте его в хронологии кнопкой «Изменить»');return}
@@ -488,6 +536,7 @@ const holdStop=()=>{clearTimeout(holdT);holdT=null;fb.classList.remove('holding'
 fb.addEventListener('pointerdown',e=>{if(fb.disabled)return;e.preventDefault();fb.classList.add('holding');buzz(10);holdT=setTimeout(()=>{holdT=null;fb.classList.remove('holding');finishRun()},HOLD_MS)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>fb.addEventListener(ev,()=>{if(holdT){holdStop();flash('Чтобы завершить, удерживайте кнопку полторы секунды',3000)}}));
 fb.addEventListener('contextmenu',e=>e.preventDefault());
+$('curDesc').addEventListener('focus',()=>setTimeout(()=>{try{$('curDesc').scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},350));
 $('curDesc').addEventListener('input',()=>{if(st.run&&st.run.active){st.run.active.comment=$('curDesc').value;save()}});
 
 /* итоги по видам работ */
@@ -518,7 +567,7 @@ function tick(){
   const r=st.run;if(!r||!r.start)return;
   const now=Date.now(),sec=Math.floor(now/1000);
   $('clock').textContent=$('mClock').textContent=sw(now-r.start);
-  if(r.active){const t=mmss(now-r.active.start);$('lap').textContent=$('mLap').textContent=t;const bl=document.querySelector('.b3.cur small');if(bl)bl.textContent='идёт · '+t}
+  if(r.active){const t=mmss(now-r.active.start);$('lap').textContent=$('mLap').textContent=t;const bl=document.querySelector('.b3.cur small');if(bl)bl.textContent=t}
   if(sec!==lastSec){lastSec=sec;renderSum(now);checkRemind(now)}
 }
 setInterval(tick,250);
@@ -537,21 +586,30 @@ function renderRun(){
   $('descHint').textContent=a?'сохранится при переключении':'';
   if(document.activeElement!==$('curDesc')&&$('curDesc').value!==((a&&a.comment)||''))$('curDesc').value=(a&&a.comment)||'';
   $('finishBtn').disabled=!on;
-  renderOps();if(!editing)renderLaps();lastSec=-1;tick();if(!on)$('sum').hidden=true;
+  renderOps();if(!editing)renderLaps();lastSec=-1;tick();if(!on)$('sum').hidden=true;fitClock();
 }
+function fitClock(){const el=$('clock');if(!el||!el.offsetParent)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>24){fs-=2;el.style.fontSize=fs+'px'}}
+window.addEventListener('resize',()=>{fitClock();fitOps()});
 let editing=null,editCat=null,editFrom='laps';
 function renderLaps(){
   renderRecent();
   const r=st.run;
   const rs=r?st.records.filter(x=>x.run===r.id).slice().reverse():[];
   if(!rs.length){$('laps').innerHTML='<li class="empty">Здесь появятся завершённые интервалы. Любой из них можно исправить: вид работы, время и описание.</li>';return}
-  $('laps').innerHTML=rs.map(x=>lapItem(x,'laps')).join('');
+  const list=logFilter==='empty'?rs.filter(x=>!x.comment):rs;
+  if(!list.length){$('laps').innerHTML='<li class="empty">Все интервалы описаны.</li>';return}
+  let h='',out='';
+  list.forEach(x=>{const hh=x.startT.slice(0,2);if(hh!==h){h=hh;out+='<li class="hr">'+hh+':00</li>'}out+=lapItem(x,'laps')});
+  $('laps').innerHTML=out;
 }
+let logFilter='all';
+$('lfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;logFilter=b.dataset.f;$('lfil').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderLaps()});
+$('laps').addEventListener('click',e=>{const t=e.target.closest('.txt');if(t&&!e.target.closest('button'))t.classList.toggle('open')});
 function lapItem(x,where){const ok=x.status==='sent',ed=editing===x.id&&editFrom===where;
     return '<li style="'+tone(col(x.cat))+'"><span class="tt"><b>'+esc(x.startT.slice(0,5))+'</b><small>- '+esc(x.endT.slice(0,5))+'</small></span><span class="n"><span class="nm"><i></i>'+esc(x.cat)+'</span><small>'+sw(x.off)+' от начала</small>'+(ed?'':'<span class="txt'+(x.comment?'':' none')+'">'+(x.comment?esc(x.comment):'описание не заполнено')+'</span>')+'</span><span class="d"><b>'+mmss(x.ms)+'</b><small class="'+(ok?'ok':'q')+'">'+(ok?'отправлено':'в очереди')+'</small></span>'+
     (ed?'<div class="ed"><div><div class="lbl">Вид работы</div><div class="cats3" id="edCats">'+btns.map(b=>'<button style="'+tone(b.color)+'" data-ecat="'+esc(b.name)+'" class="'+(editCat===b.name?'on':'')+'">'+esc(b.name)+'</button>').join('')+'</div></div>'+
        '<div class="tm"><label>Начало<input type="time" step="1" id="edS" value="'+esc(x.startT)+'"></label><label>Окончание<input type="time" step="1" id="edE" value="'+esc(x.endT)+'"></label><label class="w">Длительность, минуты<div class="mstep"><button type="button" data-dm="-1" aria-label="Минус минута">−</button><input type="number" inputmode="decimal" step="0.1" min="0.1" id="edM" value="'+(Math.round(x.ms/6000)/10)+'"><button type="button" data-dm="1" aria-label="Плюс минута">+</button></div></label></div>'+
-       '<div><div class="lbl">Что происходило</div><textarea class="inp" id="edTxt">'+esc(x.comment||'')+'</textarea></div><p class="edNote">Соседние интервалы сдвинутся вместе с этим, чтобы не было наложений и пропусков.</p><p class="edErr" id="edErr"></p><div class="row"><button data-cancel="1">Отмена</button><button class="sv" data-save="'+esc(x.id)+'">Сохранить</button></div></div>'
+       '<div><div class="lbl">Что происходило</div><textarea class="inp" id="edTxt" enterkeyhint="done">'+esc(x.comment||'')+'</textarea></div><p class="edNote">Соседние интервалы сдвинутся вместе с этим, чтобы не было наложений и пропусков.</p><p class="edErr" id="edErr"></p><div class="row"><button data-cancel="1">Отмена</button><button class="sv" data-save="'+esc(x.id)+'">Сохранить</button></div></div>'
        :'<div class="acts"><button data-edit="'+esc(x.id)+'">Изменить</button>'+(ok?'':'<button class="del" data-del="'+esc(x.id)+'">Удалить</button>')+'</div>')+'</li>'}
 const toSec=t=>{const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t||'');return m?(+m[1])*3600+(+m[2])*60+(+(m[3]||0)):null};
 const fromSec=v=>{v=((Math.round(v)%86400)+86400)%86400;return p2(Math.floor(v/3600))+':'+p2(Math.floor(v%3600/60))+':'+p2(v%60)};
@@ -646,6 +704,7 @@ function renderAll(){
   ['fObs','fSite','fUnit','fCnt','cntMinus','cntPlus'].forEach(id=>$(id).disabled=lock);
   $('cShift').querySelectorAll('button').forEach(b=>b.disabled=lock);
   $('lockNote').hidden=!lock;
+  document.body.classList.toggle('run',running());
   if(run)renderRun();
   keepAwake(running());
   renderSync();
@@ -692,6 +751,13 @@ $('testBtn').onclick=async()=>{
   catch(e){$('testTxt').textContent='Нет ответа: проверьте интернет'}
 };
 
+/* ввод с клавиатуры: прячем нижнюю панель, показываем секундомер в шапке */
+let typT=null;
+document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=time]),textarea')){clearTimeout(typT);document.body.classList.add('typing');document.body.classList.toggle('desc',e.target.id==='curDesc')}});
+document.addEventListener('focusout',()=>{clearTimeout(typT);typT=setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input:not([type=time]),textarea'))document.body.classList.remove('typing','desc')},250)});
+/* кнопки видов работ не забирают фокус у описания: раскладка не прыгает под пальцем */
+$('ops').addEventListener('mousedown',e=>{if(e.target.closest('.b3'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.matches('textarea')){e.preventDefault();e.target.blur()}});
 /* бургер-меню */
 const openMenu=o=>{$('drawer').classList.toggle('open',o);$('scrim').hidden=!o;$('drawer').setAttribute('aria-hidden',String(!o))};
 $('menuBtn').onclick=()=>openMenu(true);$('scrim').onclick=()=>openMenu(false);
