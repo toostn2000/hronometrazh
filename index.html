@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Хронометраж ВЦМ</title>
+<title>Хронометраж</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0B1E33">
 <link rel="icon" href="icon-192.png">
@@ -22,14 +22,39 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .num{font-variant-numeric:tabular-nums}
 
 /* шапка */
-.top{position:sticky;top:0;z-index:10;background:var(--nv);color:#fff;padding:max(16px,env(safe-area-inset-top)) 16px 14px}
+.top{position:sticky;top:0;z-index:10;background:var(--nv);color:#fff;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
+.net{margin-left:auto}
+.hmini{flex:1;display:none;align-items:center;gap:10px;min-width:0}
+.hmini.show{display:flex;cursor:pointer}
+.sumEmpty{display:none}
+.laps h3 .allLog{font-size:14px;font-weight:600;color:var(--bl);min-height:36px;padding:0 2px}
+.recent li{padding-bottom:12px}
+#page4:has(#sum[hidden]) .sumEmpty{display:block}
+.watch .now{display:none}
+.bar:has(.hmini.show) h1{display:none}
+.hmini .mt{font-size:22px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.hmini i{width:10px;height:10px;border-radius:50%;flex:none;background:#4B6584}
+.hmini p{margin:0;flex:1;min-width:0;font-size:13px;color:#B9C8D8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmini .ml{font-size:17px;font-weight:700;color:#FF9F5A;font-variant-numeric:tabular-nums}
+.burger{width:44px;height:44px;border-radius:12px;background:var(--nv2);display:grid;place-items:center;flex:none}
+.scrim{position:fixed;inset:0;z-index:19;background:rgba(11,30,51,.5)}
+.drawer{position:fixed;left:0;top:0;bottom:0;z-index:20;width:min(290px,82vw);background:var(--nv);color:#fff;padding:max(16px,env(safe-area-inset-top)) 12px 16px;display:flex;flex-direction:column;gap:6px;transform:translateX(-105%);transition:transform .22s;box-shadow:8px 0 24px rgba(11,30,51,.3)}
+.drawer.open{transform:none}
+.dhead{display:flex;align-items:center;gap:12px;padding:0 4px 16px;margin-bottom:6px;border-bottom:1px solid var(--nv2)}
+.dhead p{margin:0;display:flex;flex-direction:column;gap:2px}
+.dhead b{font-size:17px}
+.dhead small{font-size:13px;color:var(--dim)}
+.drawer>button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:500;color:#C9D5E2;text-align:left}
+.drawer>button b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;background:rgba(255,255,255,.1)}
+.drawer>button.on{background:#fff;color:var(--nv);font-weight:700}
+.drawer>button.on b{background:var(--nv);color:#fff}
 .bar{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--sky);display:grid;place-items:center;flex:none}
 .bar h1{margin:0;font-size:18px;font-weight:700;flex:1;line-height:1.1}
-.net{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:0 14px;border-radius:20px;background:var(--nv2);color:#fff;white-space:nowrap;min-height:40px}
-.net i{width:8px;height:8px;border-radius:50%;background:var(--cap)}
-.net.on i{background:#3DDC97;box-shadow:0 0 0 3px rgba(61,220,151,.22)}
-.net.q i{background:#FFB547;box-shadow:0 0 0 3px rgba(255,181,71,.25)}
+.net{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--nv2)}
+.net i{width:14px;height:14px;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 4px rgba(61,220,151,.22)}
+.net.q i{background:#E5484D;box-shadow:0 0 0 4px rgba(229,72,77,.28)}
+.net span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .seg{max-width:560px;margin:14px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--nv2);border-radius:14px;padding:4px}
 .seg button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;border-radius:10px;color:var(--dim);min-height:44px}
 .seg button.on{background:#fff;color:var(--nv);font-weight:700}
@@ -63,6 +88,8 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 150px}
 .err{display:flex;gap:10px;align-items:flex-start;color:#B42328;font-size:14px;font-weight:500;line-height:1.4;margin:12px 0 0}
 .err::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bad);margin-top:7px;flex:none}
 .err:empty{display:none}
+.lockn{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.4;color:var(--sub)}
+.inp:disabled,.chip:disabled,.step button:disabled{opacity:.55;cursor:default}
 .cta{width:100%;min-height:56px;border-radius:18px;background:var(--bl);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 .cta:active{transform:scale(.99)}
 .cta.dark{background:var(--nv);min-height:58px}
@@ -96,7 +123,7 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .who span{font-size:13px;color:#9FB2C8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who button{min-height:48px;padding:0 12px;font-size:14px;font-weight:600;color:var(--lk)}
 .who button.lock{color:#6B7A8C}
-.wtop{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding:0 4px;font-size:13px;color:var(--dim)}
+.wtop{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding:0 4px;font-size:13px;color:var(--dim)}
 .t{padding:0 4px;margin-top:4px;font-size:clamp(54px,19vw,76px);font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
 .watch.idle .t{color:#3A5878}
 .now{display:flex;align-items:center;gap:14px;min-height:64px;margin-top:16px;background:var(--nv2);border-radius:16px;padding:12px 16px 12px 0;overflow:hidden}
@@ -199,12 +226,20 @@ textarea.inp:focus{padding:11.5px 13.5px}
 <body>
 <header class="top">
   <div class="bar">
-    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.2-1.2"/></svg></div>
-    <h1>Хронометраж</h1>
+    <button class="burger" id="menuBtn" aria-label="Меню"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1 id="pgTitle">Наблюдение</h1>
+    <div class="hmini" id="mini"><span class="mt" id="mClock">00:00:00</span><i id="mDot"></i><p id="mOp">Операция не выбрана</p><span class="ml" id="mLap"></span></div>
     <button class="net" id="net" title="Нажмите, чтобы отправить сейчас"><i></i><span id="netTxt">Проверка</span></button>
   </div>
-  <div class="seg"><button id="st1"><b>1</b>Наблюдение</button><button id="st2"><b>2</b>Хронометраж</button></div>
 </header>
+<div class="scrim" id="scrim" hidden></div>
+<nav class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.2-1.2"/></svg></div><p><b>Хронометраж</b></p></div>
+  <button id="st1"><b>1</b>Наблюдение</button>
+  <button id="st2"><b>2</b>Хронометраж</button>
+  <button id="st3"><b>3</b>Хронология</button>
+  <button id="st4"><b>4</b>Итоги</button>
+</nav>
 
 <main>
   <div class="alert" id="alert" hidden><p id="alertTxt"></p><button id="alertBtn">Повторить</button></div>
@@ -214,8 +249,9 @@ textarea.inp:focus{padding:11.5px 13.5px}
     <div class="card">
       <h2>Новое наблюдение</h2>
       <p class="date" id="today"></p>
+      <p class="lockn" id="lockNote" hidden>Идёт хронометраж. Данные наблюдения можно изменить после его завершения</p>
       <div class="f"><label class="lbl" for="fObs" data-miss="не заполнено">Наблюдатель</label><input class="inp" id="fObs" placeholder="ФИО наблюдателя" autocomplete="name" enterkeyhint="next"></div>
-      <div class="f"><label class="lbl" for="fSite" data-miss="не заполнено">Площадка</label><input class="inp" id="fSite" placeholder="Например: АШ, НОФ, участок" autocomplete="off" enterkeyhint="next"></div>
+      <div class="f"><label class="lbl" for="fSite" data-miss="не заполнено">Площадка</label><input class="inp" id="fSite" placeholder="Например: шахта, фабрика, участок" autocomplete="off" enterkeyhint="next"></div>
       <div class="f"><label class="lbl" for="fUnit" data-miss="не заполнено">Подразделение</label><input class="inp" id="fUnit" placeholder="Например: электрослесари" autocomplete="off" enterkeyhint="next"></div>
       <div class="f"><span class="lbl">Смена</span><div class="chips" id="cShift"></div></div>
       <div class="f"><label class="lbl" for="fCnt" data-miss="не указано">Количество наблюдаемых</label><div class="step"><button type="button" id="cntMinus" aria-label="Меньше">−</button><input class="inp" id="fCnt" type="number" inputmode="numeric" min="1" max="99" placeholder="0" enterkeyhint="go"><button type="button" id="cntPlus" aria-label="Больше">+</button></div></div>
@@ -223,7 +259,7 @@ textarea.inp:focus{padding:11.5px 13.5px}
     </div>
     <button class="cta" id="goBtn"><span id="goTxt">Перейти к хронометражу</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 
-    <details class="set">
+    <details class="set" hidden>
       <summary>Настройки</summary>
       <div class="setbox">
         <div class="row" style="margin-top:0"><button class="btn2" id="testBtn">Проверить связь с таблицей</button></div>
@@ -234,13 +270,11 @@ textarea.inp:focus{padding:11.5px 13.5px}
         <p class="note">Без связи записи хранятся в памяти телефона и уходят в таблицу при появлении сети. Повторная отправка не создаёт дублей.</p>
       </div>
     </details>
-    <p class="src">Данные: ввод наблюдателя; время по часам телефона.</p>
   </div>
 
   <!-- СТРАНИЦА 2 -->
   <div id="page2" hidden>
     <div class="dz">
-      <div class="who"><div class="ava" id="ava" title="Количество наблюдаемых"></div><p id="whoTxt"></p><button id="backBtn">Изменить</button></div>
       <div class="watch idle" id="watch">
         <div class="wtop"><span>Общее время</span><span id="swLbl">не запущено</span></div>
         <div class="t" id="clock">00:00:00</div>
@@ -252,25 +286,35 @@ textarea.inp:focus{padding:11.5px 13.5px}
     <div class="undo" id="undo" hidden><p id="undoTxt"></p><button id="undoBtn">Отменить</button><span class="ubar" id="ubar"></span></div>
     <div class="undo remind" id="remind" hidden><p id="remindTxt"></p><button id="remindBtn">Да, идёт</button></div>
     <div class="descbox"><label class="lbl" for="curDesc">Что происходит <span id="descHint"></span></label><textarea class="inp desc" id="curDesc" placeholder="Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые" disabled></textarea></div>
+    <div class="laps recent" id="recentBox" hidden><h3>Последние операции<button class="allLog" id="allLog">Вся хронология</button></h3><ul id="recent"></ul></div>
 
-    <div class="sum" id="sum" hidden><h3>Итого по видам работ<span id="sumTot"></span></h3><div class="sbar" id="sbar"></div><div class="scells" id="scells"></div></div>
-    <div class="laps"><h3>Хронология</h3><ul id="laps"></ul></div>
+  </div>
+
+  <!-- СТРАНИЦА 3: хронология -->
+  <div id="page3" hidden>
+    <div class="laps" style="margin-top:0"><h3>Хронология</h3><ul id="laps"></ul></div>
+  </div>
+
+  <!-- СТРАНИЦА 4: итоги -->
+  <div id="page4" hidden>
+    <div class="sum" id="sum" hidden style="margin-top:0"><h3>Итого по видам работ<span id="sumTot"></span></h3><div class="sbar" id="sbar"></div><div class="scells" id="scells"></div></div>
+    <div class="sum sumEmpty" style="margin-top:0"><h3>Итого по видам работ</h3><p class="empty">Итоги появятся, когда запущен секундомер.</p></div>
   </div>
 </main>
-<div class="mini" id="mini" aria-hidden="true"><div><span class="mt" id="mClock">00:00:00</span><i id="mDot"></i><p id="mOp">Операция не выбрана</p><span class="ml" id="mLap"></span></div></div>
 <div class="dock" id="dock" hidden><button class="cta dark" id="finishBtn" disabled><i class="fill"></i><span id="finTxt">Завершить: удерживайте кнопку</span></button></div>
 
 <script>
 {
 const KEY='vcm-chrono-v3';
+const DEMO=false;
 const TOKEN='546f85282968abc09e353e92';
 const ENDPOINT='https://script.google.com/macros/s/AKfycbw_u1j8yIUXUXQbudXkZcgpkchrkpeeZFx-f3ST7gnKD6yEyDqUy69okebSvzdaqzs/exec';
 const SHIFTS=['Дневная','Ночная'];
 const CATS_DEFAULT=`Основная работа
 Вспомогательная работа
 Ожидания`;
-const COLORS=['#0E9F6E','#E8650F','#E5484D','#4F6D8A','#6B5B95','#2F7F86','#8A9097'];
-const TONES={'#0E9F6E':['#E2F6EE','#077A52'],'#E8650F':['#FDEDE2','#A8460A'],'#E5484D':['#FDE8E8','#B42328']};
+const COLORS=['#0E9F6E','#1F6FD6','#E5484D','#4F6D8A','#6B5B95','#2F7F86','#8A9097'];
+const TONES={'#0E9F6E':['#E2F6EE','#077A52'],'#1F6FD6':['#E4EEFB','#1556A8'],'#E8650F':['#FDEDE2','#A8460A'],'#E5484D':['#FDE8E8','#B42328']};
 const tone=c=>{const t=TONES[c]||['#EEF2F7',c];return '--c:'+c+';--cl:'+t[0]+';--ct:'+t[1]};
 const UNDO_MS=8000,HOLD_MS=1500,REMIND_MS=40*60000,REPEAT_MS=30*60000;
 const shiftNow=()=>{const h=new Date().getHours();return (h>=8&&h<20)?'Дневная':'Ночная'};
@@ -281,6 +325,34 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(
 if(typeof st.settings.cats!=='string')st.settings.cats=CATS_DEFAULT;
 delete st.settings.endpoint;
 st.records.forEach(r=>{if(r.status!=='sent')r.status='queued'});
+/* пример смены: 16 интервалов, последний идёт сейчас; данные условные */
+if(DEMO&&!(st.run&&st.run.start)){
+  const D=[
+    ['Вспомогательная работа',25,'Получение наряда, инструктаж по ОТиПБ'],
+    ['Ожидания',35,'Ожидание клети на спуск'],
+    ['Вспомогательная работа',30,'Спуск и переход к ДБУ-2, горизонт -515'],
+    ['Основная работа',70,'Ремонт кабеля питания ПДМ'],
+    ['Ожидания',40,'Ожидание запчастей со склада'],
+    ['Основная работа',55,'Замена пускателя на водоотливном насосе'],
+    ['Вспомогательная работа',20,'Переход к подстанции'],
+    ['Основная работа',45,'Осмотр и диагностика КТП'],
+    ['Ожидания',60,'Обед'],
+    ['Основная работа',80,'Монтаж освещения на штреке'],
+    ['Ожидания',35,'Ожидание допуска от горного мастера'],
+    ['Основная работа',50,'Ремонт вентилятора местного проветривания'],
+    ['Вспомогательная работа',25,'Уборка рабочего места, сдача инструмента'],
+    ['Ожидания',45,'Ожидание клети на подъём'],
+    ['Вспомогательная работа',30,'Подъём и переход до АБК'],
+    ['Вспомогательная работа',15,'Заполнение журнала, сдача наряда']];
+  const p2d=n=>String(n).padStart(2,'0'),T=d=>p2d(d.getHours())+':'+p2d(d.getMinutes())+':'+p2d(d.getSeconds()),Dm=d=>p2d(d.getDate())+'.'+p2d(d.getMonth()+1)+'.'+d.getFullYear();
+  const now=Date.now(),total=D.reduce((a,x)=>a+x[1],0)*60000,start=Math.floor((now-total)/60000)*60000;
+  const ses={obs:'Наблюдатель (пример)',site:'Шахта',unit:'Электрослесари',shift:'Дневная',cnt:3};
+  let t=start;const recs=[];
+  D.slice(0,-1).forEach((x,i)=>{const ms=x[1]*60000;recs.push({id:'demo-'+(i+1),run:'demo-run',shiftDate:Dm(new Date(start)),off:t-start,date:Dm(new Date(t)),site:ses.site,unit:ses.unit,obs:ses.obs,cnt:ses.cnt,shift:ses.shift,cat:x[0],startT:T(new Date(t)),endT:T(new Date(t+ms)),ms,min:x[1],comment:x[2],status:'sent'});t+=ms});
+  const last=D[D.length-1];
+  st.session=ses;st.records=recs;st.view='run';
+  st.run={id:'demo-run',start,active:{cat:last[0],start:t,comment:last[2]}};
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=false}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -335,12 +407,22 @@ $('goBtn').onclick=goRun;
 
 /* ---------- страница 2 ---------- */
 function goSetup(){
-  if(running()){flash('Секундомер идёт. Чтобы изменить данные наблюдения, сначала завершите хронометраж');return}
   st.view='setup';save();renderAll();window.scrollTo(0,0);
 }
-$('backBtn').onclick=goSetup;
-$('st1').onclick=()=>{if(st.view==='run')goSetup()};
-$('st2').onclick=()=>{if(st.view!=='run')goRun()};
+let showLog=false;
+$('st1').onclick=()=>{showLog=false;if(st.view==='run')goSetup();else renderAll()};
+$('st2').onclick=()=>{showLog=false;if(st.view!=='run')goRun();else{renderAll();window.scrollTo(0,0)}};
+$('st3').onclick=()=>{showLog='log';renderAll();window.scrollTo(0,0)};
+$('st4').onclick=()=>{showLog='sum';renderAll();window.scrollTo(0,0)};
+$('mini').setAttribute('role','button');$('mini').title='Открыть хронометраж';
+$('mini').onclick=()=>{if(!running())return;showLog=false;if(st.view!=='run')goRun();else{renderAll();window.scrollTo(0,0)}};
+$('allLog').onclick=()=>{showLog='log';renderAll();window.scrollTo(0,0)};
+function renderRecent(){
+  const r=st.run;
+  const rs=r?st.records.filter(x=>x.run===r.id).sort((a,b)=>b.off-a.off).slice(0,3):[];
+  $('recentBox').hidden=!rs.length;
+  $('recent').innerHTML=rs.map(x=>lapItem(x,'recent')).join('');
+}
 
 function renderOps(){
   const a=st.run&&st.run.active;
@@ -443,10 +525,7 @@ setInterval(tick,250);
 
 function renderRun(){
   const s=st.session,r=st.run;
-  $('ava').innerHTML=esc(s.cnt)+'<small>чел.</small>';
-  $('whoTxt').innerHTML='<b>'+esc(s.site+' · '+s.unit)+'</b><span>'+esc(s.shift+' · '+s.obs)+'</span>';
   const on=running(),a=r&&r.active;
-  $('backBtn').classList.toggle('lock',on);
   $('watch').classList.toggle('idle',!on);
   $('swLbl').textContent=on?'начало в '+hm(new Date(r.start)):'не запущено';
   if(!on){$('clock').textContent='00:00:00';$('mClock').textContent='00:00:00'}
@@ -460,18 +539,20 @@ function renderRun(){
   $('finishBtn').disabled=!on;
   renderOps();if(!editing)renderLaps();lastSec=-1;tick();if(!on)$('sum').hidden=true;
 }
-let editing=null,editCat=null;
+let editing=null,editCat=null,editFrom='laps';
 function renderLaps(){
+  renderRecent();
   const r=st.run;
   const rs=r?st.records.filter(x=>x.run===r.id).slice().reverse():[];
   if(!rs.length){$('laps').innerHTML='<li class="empty">Здесь появятся завершённые интервалы. Любой из них можно исправить: вид работы, время и описание.</li>';return}
-  $('laps').innerHTML=rs.map(x=>{const ok=x.status==='sent',ed=editing===x.id;
+  $('laps').innerHTML=rs.map(x=>lapItem(x,'laps')).join('');
+}
+function lapItem(x,where){const ok=x.status==='sent',ed=editing===x.id&&editFrom===where;
     return '<li style="'+tone(col(x.cat))+'"><span class="tt"><b>'+esc(x.startT.slice(0,5))+'</b><small>- '+esc(x.endT.slice(0,5))+'</small></span><span class="n"><span class="nm"><i></i>'+esc(x.cat)+'</span><small>'+sw(x.off)+' от начала</small>'+(ed?'':'<span class="txt'+(x.comment?'':' none')+'">'+(x.comment?esc(x.comment):'описание не заполнено')+'</span>')+'</span><span class="d"><b>'+mmss(x.ms)+'</b><small class="'+(ok?'ok':'q')+'">'+(ok?'отправлено':'в очереди')+'</small></span>'+
     (ed?'<div class="ed"><div><div class="lbl">Вид работы</div><div class="cats3" id="edCats">'+btns.map(b=>'<button style="'+tone(b.color)+'" data-ecat="'+esc(b.name)+'" class="'+(editCat===b.name?'on':'')+'">'+esc(b.name)+'</button>').join('')+'</div></div>'+
        '<div class="tm"><label>Начало<input type="time" step="1" id="edS" value="'+esc(x.startT)+'"></label><label>Окончание<input type="time" step="1" id="edE" value="'+esc(x.endT)+'"></label><label class="w">Длительность, минуты<div class="mstep"><button type="button" data-dm="-1" aria-label="Минус минута">−</button><input type="number" inputmode="decimal" step="0.1" min="0.1" id="edM" value="'+(Math.round(x.ms/6000)/10)+'"><button type="button" data-dm="1" aria-label="Плюс минута">+</button></div></label></div>'+
        '<div><div class="lbl">Что происходило</div><textarea class="inp" id="edTxt">'+esc(x.comment||'')+'</textarea></div><p class="edNote">Соседние интервалы сдвинутся вместе с этим, чтобы не было наложений и пропусков.</p><p class="edErr" id="edErr"></p><div class="row"><button data-cancel="1">Отмена</button><button class="sv" data-save="'+esc(x.id)+'">Сохранить</button></div></div>'
-       :'<div class="acts"><button data-edit="'+esc(x.id)+'">Изменить</button>'+(ok?'':'<button class="del" data-del="'+esc(x.id)+'">Удалить</button>')+'</div>')+'</li>'}).join('');
-}
+       :'<div class="acts"><button data-edit="'+esc(x.id)+'">Изменить</button>'+(ok?'':'<button class="del" data-del="'+esc(x.id)+'">Удалить</button>')+'</div>')+'</li>'}
 const toSec=t=>{const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t||'');return m?(+m[1])*3600+(+m[2])*60+(+(m[3]||0)):null};
 const fromSec=v=>{v=((Math.round(v)%86400)+86400)%86400;return p2(Math.floor(v/3600))+':'+p2(Math.floor(v%3600/60))+':'+p2(v%60)};
 function applyEdit(r,a,d){
@@ -506,11 +587,11 @@ document.addEventListener('input',e=>{
   if(e.target.id==='edM'){const a=toSec($('edS').value),m=parseFloat(String($('edM').value).replace(',','.'));if(a!=null&&m>0)$('edE').value=fromSec(a+m*60)}
 });
 let armed=null;
-$('laps').addEventListener('click',e=>{
+const lapsClick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.dm){const m=parseFloat(String($('edM').value).replace(',','.'))||0;setMin(m+(+b.dataset.dm));return}
   if(b.dataset.ecat){editCat=b.dataset.ecat;document.querySelectorAll('#edCats button').forEach(x=>x.classList.toggle('on',x.dataset.ecat===editCat));return}
-  if(b.dataset.edit){editing=b.dataset.edit;const r0=st.records.find(x=>x.id===editing);editCat=r0?r0.cat:null;renderLaps();const li=b.closest('li');const el=document.querySelector('#laps .ed');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(b.dataset.edit){editFrom=e.currentTarget.id==='recent'?'recent':'laps';editing=b.dataset.edit;const r0=st.records.find(x=>x.id===editing);editCat=r0?r0.cat:null;renderLaps();const li=b.closest('li');const el=document.querySelector('#'+editFrom+' .ed');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(b.dataset.cancel){editing=null;renderLaps();return}
   if(b.dataset.save){
     const r=st.records.find(x=>x.id===b.dataset.save);if(!r){editing=null;renderLaps();return}
@@ -524,7 +605,8 @@ $('laps').addEventListener('click',e=>{
   if(b.dataset.del){const id=b.dataset.del;
     if(armed!==id){armed=id;b.textContent='Точно удалить?';setTimeout(()=>{if(armed===id){armed=null;renderLaps()}},3000);return}
     armed=null;st.records=st.records.filter(r=>r.id!==id);save();renderAll();}
-});
+};
+$('laps').addEventListener('click',lapsClick);$('recent').addEventListener('click',lapsClick);
 
 /* экран не гаснет, пока идёт хронометраж */
 let wl=null;
@@ -540,20 +622,30 @@ let syncMsg='',syncing=false,flashT=null;
 function flash(t,ms){syncMsg=t;renderSync();clearTimeout(flashT);flashT=setTimeout(()=>{if(syncMsg===t){syncMsg='';renderSync()}},ms||4000)}
 function renderSync(){
   const q=st.records.some(r=>r.status!=='sent'),on=navigator.onLine;
-  const n=$('net');n.className='net'+(on?(q?' q':' on'):'');
+  const n=$('net');n.className='net'+(q?' q':' on');n.setAttribute('aria-label',netStatus());
   $('netTxt').textContent=syncing?'Отправка…':(on?(q?'Есть в очереди':'Всё отправлено'):(q?'Офлайн · в очереди':'Офлайн'));
   let msg=syncMsg;
   if(!msg&&!mem)msg='Память телефона недоступна: не закрывайте приложение до отправки';
+  if(!msg&&DEMO)msg='Пример смены: данные условные, в таблицу не отправляются';
   $('alert').hidden=!msg;$('alertTxt').textContent=msg;
-  $('alertBtn').hidden=!q||!on||/завершён|исправлен|Секундомер идёт|уже ушёл/.test(msg);
+  $('alertBtn').hidden=DEMO||!q||!on||/завершён|исправлен|Секундомер идёт|уже ушёл/.test(msg);
 }
 function renderAll(){
   parseCats();
   const run=st.view==='run'&&st.run;
   if(!run)$('mini').classList.remove('show');
   $('page1').hidden=!!run;$('page2').hidden=!run;$('dock').hidden=!run;
-  $('st1').classList.toggle('on',!run);$('st2').classList.toggle('on',!!run);
+  $('st1').classList.toggle('on',!run&&!showLog);$('st2').classList.toggle('on',!!run&&!showLog);$('st3').classList.toggle('on',showLog==='log');$('st4').classList.toggle('on',showLog==='sum');
+  $('pgTitle').textContent=showLog==='sum'?'Итоги':showLog?'Хронология':(run?'Хронометраж':'Наблюдение');
+  $('pgTitle').hidden=false;
+  $('page3').hidden=showLog!=='log';$('page4').hidden=showLog!=='sum';
+  if(!run&&!showLog)$('mini').classList.toggle('show',running());
+  if(showLog){if(!running())$('sum').hidden=true;$('page1').hidden=true;$('page2').hidden=true;$('dock').hidden=true;$('mini').classList.toggle('show',running())}
   $('goTxt').textContent=st.run?'Вернуться к хронометражу':'Перейти к хронометражу';
+  const lock=running();
+  ['fObs','fSite','fUnit','fCnt','cntMinus','cntPlus'].forEach(id=>$(id).disabled=lock);
+  $('cShift').querySelectorAll('button').forEach(b=>b.disabled=lock);
+  $('lockNote').hidden=!lock;
   if(run)renderRun();
   keepAwake(running());
   renderSync();
@@ -564,6 +656,7 @@ async function post(body){
   finally{clearTimeout(t)}
 }
 async function sync(){
+  if(DEMO)return renderSync();
   if(syncing)return;
   const batch=st.records.filter(r=>r.status!=='sent');
   if(!batch.length||!navigator.onLine)return renderSync();
@@ -578,7 +671,8 @@ async function sync(){
   syncing=false;save();
   if(!editing)renderAll();else renderSync();
 }
-$('net').onclick=()=>sync();$('alertBtn').onclick=()=>{syncMsg='';sync()};
+function netStatus(){const q=st.records.some(r=>r.status!=='sent');return q?(navigator.onLine?'Есть неотправленные записи, идёт отправка в таблицу':'Нет связи. Записи сохранены на телефоне и уйдут при появлении сети'):'Все записи отправлены в таблицу'}
+$('net').onclick=()=>{sync();flash(netStatus(),3500)};$('alertBtn').onclick=()=>{syncMsg='';sync()};
 window.addEventListener('online',()=>sync());
 window.addEventListener('offline',renderSync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();keepAwake(running());sync()}});
@@ -598,9 +692,15 @@ $('testBtn').onclick=async()=>{
   catch(e){$('testTxt').textContent='Нет ответа: проверьте интернет'}
 };
 
+/* бургер-меню */
+const openMenu=o=>{$('drawer').classList.toggle('open',o);$('scrim').hidden=!o;$('drawer').setAttribute('aria-hidden',String(!o))};
+$('menuBtn').onclick=()=>openMenu(true);$('scrim').onclick=()=>openMenu(false);
+$('drawer').addEventListener('click',e=>{if(e.target.closest('button'))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+
 const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px');
 setHH();window.addEventListener('resize',setHH);
-const miniObs=new IntersectionObserver(es=>{const vis=es[0].isIntersecting;$('mini').classList.toggle('show',!vis&&st.view==='run'&&!!st.run)},{rootMargin:'-120px 0px 0px 0px'});
+const miniObs=new IntersectionObserver(es=>{const vis=es[0].isIntersecting;$('mini').classList.toggle('show',(!vis&&st.view==='run'&&!!st.run)||((st.view!=='run'||showLog)&&running()))},{rootMargin:'-70px 0px 0px 0px'});
 miniObs.observe($('watch'));
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* две копии приложения (ярлык и вкладка): держим одно состояние */
