@@ -1,13 +1,15 @@
 {
-  "name": "Хронометраж ВЦМ",
+  "name": "Хронометраж",
   "short_name": "Хронометраж",
-  "start_url": "./",
+  "lang": "ru",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F4F5F6",
-  "theme_color": "#0B1E33",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2E3339",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
