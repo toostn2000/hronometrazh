@@ -134,6 +134,8 @@ textarea.inp:focus{padding:11.5px 13.5px}
 .now .lap{font-size:32px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#FF9F5A}
 
 /* три кнопки */
+.opsHint{margin:8px 4px 0;font-size:13px;line-height:1.35;color:var(--sub);text-align:center}
+body.typing.desc .opsHint{display:none}
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .b3{min-height:116px;border-radius:20px;background:var(--cl);border:2px solid var(--c);color:var(--ct);font-size:16px;font-weight:700;line-height:1.2;text-align:center;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal;transition:transform .08s}
 .b3 span{display:block;width:100%}
@@ -316,6 +318,7 @@ body.typing.run .bar h1{display:none}
     </div>
 
     <div class="big3" id="ops"></div>
+    <p class="opsHint" id="opsHint" hidden>Каждое нажатие начинает новую операцию, в том числе повторное нажатие той же кнопки</p>
     <div class="undo" id="undo" hidden><p id="undoTxt"></p><button id="undoBtn">Отменить</button><span class="ubar" id="ubar"></span></div>
     <div class="undo remind" id="remind" hidden><p id="remindTxt"></p><button id="remindBtn">Да, идёт</button></div>
     <div class="descbox"><label class="lbl" for="curDesc">Что происходит <span id="descHint"></span></label><textarea class="inp desc" id="curDesc" enterkeyhint="done" placeholder="Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые" disabled></textarea></div>
@@ -480,7 +483,7 @@ $('ops').addEventListener('click',e=>{
   const b=e.target.closest('.b3');
   if(!b||!st.run)return;
   const now=Date.now(),cat=b.dataset.c;
-  if(st.run.active&&st.run.active.cat===cat)return;
+  const same=!!(st.run.active&&st.run.active.cat===cat);
   buzz(15);
   const first=!st.run.start;
   if(first)st.run.start=now;
@@ -489,13 +492,13 @@ $('ops').addEventListener('click',e=>{
     /* интервал короче 10 с не сохраняем: считаем нажатие уточнением вида работы */
     undo={first:false,replaced:Object.assign({},cur,{comment:$('curDesc').value})};
     st.run.active=Object.assign({},cur,{cat,comment:$('curDesc').value,remindAt:0});
-    showUndo('Переключено на «'+cat+'»');
+    showUndo(same?'Новая операция не начата: прошло меньше 10 секунд':'Переключено на «'+cat+'»');
     save();renderAll();return;
   }
   const prev=cur?closeActive(now):null;
   st.run.active={cat,start:now,comment:''};
   undo={first,recId:prev&&prev.id};
-  showUndo(first?'Секундомер запущен: «'+cat+'»':'Переключено на «'+cat+'»');
+  showUndo(first?'Секундомер запущен: «'+cat+'»':same?'Новая операция: «'+cat+'»':'Переключено на «'+cat+'»');
   save();renderAll();
   clearTimeout(syncT);syncT=setTimeout(sync,UNDO_MS+1000); /* даём время отменить до отправки */
 });
@@ -583,9 +586,10 @@ function renderRun(){
   if(!a){$('lap').textContent='';$('mLap').textContent=''}
   $('curOp').innerHTML=a?esc(a.cat)+'<small>текущий интервал · с '+hms(new Date(a.start))+'</small>':(on?'Ничего не выбрано<small>нажмите кнопку ниже</small>':'Нажмите кнопку ниже<small>секундомер запустится с первым нажатием</small>');
   $('curDesc').disabled=!a;$('curDesc').placeholder=a?'Опишите, что делают наблюдаемые':'Нажмите одну из кнопок выше, затем опишите, что делают наблюдаемые';
-  $('descHint').textContent=a?'сохранится при переключении':'';
+  $('descHint').textContent=a?'сохранится при следующем нажатии':'';
   if(document.activeElement!==$('curDesc')&&$('curDesc').value!==((a&&a.comment)||''))$('curDesc').value=(a&&a.comment)||'';
   $('finishBtn').disabled=!on;
+  $('opsHint').hidden=!on;
   renderOps();if(!editing)renderLaps();lastSec=-1;tick();if(!on)$('sum').hidden=true;fitClock();
 }
 function fitClock(){const el=$('clock');if(!el||!el.offsetParent)return;el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&fs>24){fs-=2;el.style.fontSize=fs+'px'}}
